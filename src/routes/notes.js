@@ -14,8 +14,9 @@ router.post('/', async (req, res, next) => {
   try {
     const { title, content } = req.body;
 
-    // Missing validation here — title can be empty, null, or undefined
-    // and the endpoint will still attempt to create a note.
+    if (typeof title !== 'string' || title.trim() === '') {
+      return res.status(422).json({ message: 'Title is required' });
+    }
 
     const note = await prisma.note.create({
       data: { title, content }
@@ -40,7 +41,7 @@ router.get('/:id', async (req, res, next) => {
 
     if (!note) {
       // ❌ Wrong key — 'error' should be 'message'
-      return res.status(404).json({ error: 'Not found' });
+      return res.status(404).json({ message: 'Note not found' });
     }
 
     res.status(200).json({ note });
